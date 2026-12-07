@@ -1,0 +1,15 @@
+from fastapi.testclient import TestClient
+from app.main import app
+
+
+def test_health_returns_ok():
+    with TestClient(app) as client:
+        r = client.get("/api/health")
+    assert r.status_code == 200
+    assert r.json()["status"] == "ok"
+
+
+def test_swagger_docs_available():
+    with TestClient(app) as client:
+        assert client.get("/docs").status_code == 200
+        assert "/api/health" in client.get("/openapi.json").json()["paths"]
