@@ -1,0 +1,58 @@
+{
+  "name": "SkillGap AI - 2. Skill Gap Analysis Trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "skillgap-gap-trigger",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived"
+      },
+      "id": "webhook-gap",
+      "name": "Skill Gap Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.body.event_type}}",
+              "operation": "equal",
+              "value2": "skill_gap_analyzed"
+            }
+          ]
+        }
+      },
+      "id": "if-gap",
+      "name": "Filter skill_gap_analyzed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "subject": "Your Skill Gap Report for {{$json.body.data.career_title}} is Ready",
+        "text": "Overall Skill Gap: {{$json.body.data.overall_gap_percentage}}%. Missing Skills: {{$json.body.data.missing_skills.join(', ')}}.",
+        "toEmail": "={{$json.body.student_email}}"
+      },
+      "id": "email-gap",
+      "name": "Email Gap Summary",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [720, 240]
+    }
+  ],
+  "connections": {
+    "Skill Gap Webhook": {
+      "main": [[{ "node": "Filter skill_gap_analyzed", "type": "main", "index": 0 }]]
+    },
+    "Filter skill_gap_analyzed": {
+      "main": [[{ "node": "Email Gap Summary", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

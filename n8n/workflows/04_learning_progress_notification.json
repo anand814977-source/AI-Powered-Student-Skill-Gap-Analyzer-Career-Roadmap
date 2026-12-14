@@ -1,0 +1,58 @@
+{
+  "name": "SkillGap AI - 4. Learning Progress Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "skillgap-progress-trigger",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived"
+      },
+      "id": "webhook-progress",
+      "name": "Learning Progress Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.body.event_type}}",
+              "operation": "equal",
+              "value2": "learning_progress_updated"
+            }
+          ]
+        }
+      },
+      "id": "if-progress",
+      "name": "Filter learning_progress_updated",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "subject": "Milestone Update: {{$json.body.data.progress_percentage}}% Complete!",
+        "text": "Great momentum! Your roadmap progress is now {{$json.body.data.progress_percentage}}%.",
+        "toEmail": "={{$json.body.student_email}}"
+      },
+      "id": "email-progress",
+      "name": "Send Progress Milestone Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [720, 240]
+    }
+  ],
+  "connections": {
+    "Learning Progress Webhook": {
+      "main": [[{ "node": "Filter learning_progress_updated", "type": "main", "index": 0 }]]
+    },
+    "Filter learning_progress_updated": {
+      "main": [[{ "node": "Send Progress Milestone Alert", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

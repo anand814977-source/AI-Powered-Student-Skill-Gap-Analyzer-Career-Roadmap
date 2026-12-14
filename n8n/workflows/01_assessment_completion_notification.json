@@ -1,0 +1,85 @@
+{
+  "name": "SkillGap AI - 1. Assessment Completion Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "skillgap-events",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-assessment",
+      "name": "Assessment Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.body.event_type}}",
+              "operation": "equal",
+              "value2": "assessment_completed"
+            }
+          ]
+        }
+      },
+      "id": "if-assessment",
+      "name": "Filter assessment_completed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "subject": "SkillGap AI: Assessment Completed - {{$json.body.data.category}}",
+        "text": "You scored {{$json.body.data.score_percentage}}% ({{$json.body.data.correct_answers}}/{{$json.body.data.total_questions}}) in {{$json.body.data.category}}.",
+        "toEmail": "={{$json.body.student_email}}"
+      },
+      "id": "send-email-assessment",
+      "name": "Send Assessment Notification",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [700, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BACKEND_URL}}/api/integrations/n8n/webhook",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-Webhook-Secret",
+              "value": "={{$env.N8N_WEBHOOK_SECRET}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"user_id\": $json.body.user_id, \"event_type\": \"assessment_notification_dispatched\"}"
+      },
+      "id": "callback-backend",
+      "name": "Log Delivery Callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [940, 220]
+    }
+  ],
+  "connections": {
+    "Assessment Webhook Trigger": {
+      "main": [[{ "node": "Filter assessment_completed", "type": "main", "index": 0 }]]
+    },
+    "Filter assessment_completed": {
+      "main": [[{ "node": "Send Assessment Notification", "type": "main", "index": 0 }]]
+    },
+    "Send Assessment Notification": {
+      "main": [[{ "node": "Log Delivery Callback", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

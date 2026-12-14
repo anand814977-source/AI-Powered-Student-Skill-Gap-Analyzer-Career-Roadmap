@@ -1,0 +1,58 @@
+{
+  "name": "SkillGap AI - 3. Roadmap Generation Trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "skillgap-roadmap-trigger",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived"
+      },
+      "id": "webhook-roadmap",
+      "name": "Roadmap Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.body.event_type}}",
+              "operation": "equal",
+              "value2": "roadmap_generated"
+            }
+          ]
+        }
+      },
+      "id": "if-roadmap",
+      "name": "Filter roadmap_generated",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "subject": "Personalized Roadmap Created: {{$json.body.data.career_title}}",
+        "text": "Your {{$json.body.data.total_tasks}}-task roadmap for {{$json.body.data.career_title}} is saved and ready to track.",
+        "toEmail": "={{$json.body.student_email}}"
+      },
+      "id": "email-roadmap",
+      "name": "Send Roadmap Confirmation",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [720, 240]
+    }
+  ],
+  "connections": {
+    "Roadmap Webhook": {
+      "main": [[{ "node": "Filter roadmap_generated", "type": "main", "index": 0 }]]
+    },
+    "Filter roadmap_generated": {
+      "main": [[{ "node": "Send Roadmap Confirmation", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}
